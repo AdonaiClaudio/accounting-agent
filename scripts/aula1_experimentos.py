@@ -35,7 +35,7 @@ def perguntar(llm, sistema: str, pergunta: str) -> str:
 
 
 def main():
-    llm = get_llm(max_tokens=400)
+    llm = get_llm(max_tokens=2000)
     linhas = [f"\n## Execução de {datetime.now():%Y-%m-%d %H:%M} · modelo `{config.LLM_MODEL}`\n"]
 
     def registar(titulo, pergunta, resposta):

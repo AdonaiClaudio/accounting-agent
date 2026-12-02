@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-LLM_MODEL = os.getenv("LLM_MODEL", "groq:llama-3.3-70b-versatile")
+LLM_MODEL = os.getenv("LLM_MODEL", "groq:openai/gpt-oss-120b")
 
 CHAVES = {
     "groq": "GROQ_API_KEY",
