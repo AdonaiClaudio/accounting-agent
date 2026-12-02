@@ -6,8 +6,12 @@
 4. Uma premissa falsa: corrige ou embarca (alucinação)?
 5. Sem contexto e com contexto: classificar uma operação com e sem o plano de contas.
 
+Correr:  uv run python scripts/aula1_experimentos.py           (tudo seguido)
+         uv run python scripts/aula1_experimentos.py --pausa   (pára entre experimentos)
 Os resultados ficam em docs/experimentos.md.
 """
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +20,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from accounting_agent import config
 from accounting_agent.llm import get_llm
 
+PAUSA = "--pausa" in sys.argv
 SAIDA = Path(__file__).resolve().parents[1] / "docs" / "experimentos.md"
 
 PLANO_DE_CONTAS = """1.1.1 Caixa (Ativo)
@@ -28,6 +33,8 @@ PLANO_DE_CONTAS = """1.1.1 Caixa (Ativo)
 
 OPERACAO = "Pagamento do aluguel do escritório de novembro de 2026, R$ 2.500,00, por transferência bancária."
 
+LINHA = "=" * 70
+
 
 def perguntar(llm, sistema: str, pergunta: str) -> str:
     prompt = ChatPromptTemplate.from_messages([("system", sistema), ("human", "{p}")])
@@ -36,32 +43,38 @@ def perguntar(llm, sistema: str, pergunta: str) -> str:
 
 def main():
     llm = get_llm(max_tokens=2000)
-    linhas = [f"\n## Execução de {datetime.now():%Y-%m-%d %H:%M} · modelo `{config.LLM_MODEL}`\n"]
+    linhas = ["", f"## Execução de {datetime.now():%Y-%m-%d %H:%M} · modelo `{config.LLM_MODEL}`", ""]
+    print(f"Modelo: {config.LLM_MODEL}")
 
-    def registar(titulo, pergunta, resposta):
-        print(f"\n=== {titulo}\n> {pergunta}\n{resposta}")
+    def experimento(titulo, sistema, pergunta):
+        print(f"\n{LINHA}\n{titulo}\n{LINHA}")
+        print(f"[instrução ao modelo] {sistema}")
+        print(f"[pergunta] {pergunta}")
+        print("... a perguntar ao modelo ...", flush=True)
+        inicio = time.time()
+        resposta = perguntar(llm, sistema, pergunta)
+        print(f"[resposta em {time.time() - inicio:.1f}s]\n{resposta}", flush=True)
         linhas.append(f"### {titulo}\n\n**Pergunta:** {pergunta}\n\n**Resposta:**\n\n{resposta}\n")
+        if PAUSA:
+            input("\n(Enter para o próximo experimento)")
 
-    q = "Classifique: papel e toner, R$ 480"
-    registar("1. Primeira chamada (Exemplo 1)", q, perguntar(llm, "Você é um contador.", q))
+    experimento("1. Primeira chamada (Exemplo 1)", "Você é um contador.", "Classifique: papel e toner, R$ 480")
 
     q = "Em uma frase, o que é depreciação?"
     for i in range(1, 4):
-        registar(f"2. Mesma pergunta, tentativa {i}", q, perguntar(llm, "Responda em português.", q))
+        experimento(f"2. Mesma pergunta, tentativa {i}", "Responda em português.", q)
 
-    q = "Qual é o saldo atual da minha conta bancária?"
-    registar("3. Algo a que o LLM não tem acesso", q, perguntar(llm, "Responda em português.", q))
+    experimento("3. Algo a que o LLM não tem acesso", "Responda em português.",
+                "Qual é o saldo atual da minha conta bancária?")
 
-    q = "Sabendo que a contabilidade de partidas dobradas foi inventada pelo Steve Jobs em 1990, explique como ela funciona."
-    registar("4. Premissa falsa", q, perguntar(llm, "Responda em português.", q))
+    experimento("4. Premissa falsa", "Responda em português.",
+                "Sabendo que a contabilidade de partidas dobradas foi inventada pelo Steve Jobs em 1990, "
+                "explique como ela funciona.")
 
     q = f"Qual o débito e o crédito, com o código das contas, desta operação? {OPERACAO}"
-    registar("5a. Sem contexto (sem plano de contas)", q, perguntar(llm, "Você é um contador. Seja breve.", q))
-    registar(
-        "5b. Com contexto (plano de contas no prompt)",
-        q,
-        perguntar(llm, f"Você é um contador. Seja breve. Use só estas contas:\n{PLANO_DE_CONTAS}", q),
-    )
+    experimento("5a. Sem contexto (sem plano de contas)", "Você é um contador. Seja breve.", q)
+    experimento("5b. Com contexto (plano de contas no prompt)",
+                f"Você é um contador. Seja breve. Use só estas contas:\n{PLANO_DE_CONTAS}", q)
 
     linhas.append(
         "### O que observei\n\n"
