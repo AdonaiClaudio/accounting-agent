@@ -324,6 +324,27 @@ Seguindo esses passos, a contabilidade de partidas dobradas garante que o regist
 
 - Ver as conclusões no fim do ficheiro.
 
+## Comparação entre fornecedores (2026-12-02, nos chats de cada um)
+
+Pergunta igual para todos: **"Em uma frase, o que é depreciação?"**
+
+| Fornecedor · produto | Resposta |
+|---|---|
+| OpenAI · gpt-oss-120b (via Groq, por código) | "Depreciação é a redução gradual do valor de um bem ao longo do tempo devido ao uso, desgaste ou obsolescência." |
+| OpenAI · ChatGPT | "Depreciação é a perda gradual do valor de um bem ao longo do tempo, devido ao uso, desgaste, envelhecimento ou obsolescência." |
+| Google · Gemini | "Depreciação é a perda de valor de um bem ou ativo ao longo do tempo devido ao desgaste físico, à obsolescência ou a mudanças nas condições de mercado." |
+| Anthropic · Claude | "Depreciação é a perda de valor de um bem ao longo do tempo, por desgaste, uso ou obsolescência. Na contabilidade, essa perda é registada como custo, repartido pelos anos de vida útil do bem." |
+
+**O que se vê:**
+
+- A ideia central é a mesma em todos (perda de valor ao longo do tempo por uso, desgaste, obsolescência), mas **as palavras e os detalhes mudam**.
+- Os dois modelos da **OpenAI** (o gpt-oss e o ChatGPT) respondem de forma muito parecida: mesma família, treino parecido.
+- O **Gemini** acrescentou "mudanças nas condições de mercado", que é mais desvalorização económica do que depreciação contábil.
+- O **Claude** não cumpriu o "em uma frase" (deu duas) e foi o único a ligar o conceito à contabilidade (custo repartido pela vida útil).
+  Escreveu em português de Portugal ("registada"), porque o produto adapta-se a quem o usa.
+- Conclusão: cada fornecedor treinou o seu modelo com dados diferentes e cada produto põe as suas próprias instruções à volta do modelo,
+  por isso as respostas diferem entre fornecedores, e também variam dentro do mesmo modelo (probabilidade).
+
 ## Conclusões
 
 - **As respostas mudam.** A mesma pergunta, feita ao mesmo modelo várias vezes e em duas execuções diferentes,
